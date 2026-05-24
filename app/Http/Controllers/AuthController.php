@@ -57,9 +57,18 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        $isRespondent = false;
+        if (Auth::check()) {
+            $isRespondent = Auth::user()->is_respondent;
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isRespondent) {
+            return redirect()->route('respondent.form');
+        }
 
         return redirect()->route('login');
     }

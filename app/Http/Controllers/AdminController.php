@@ -83,6 +83,9 @@ class AdminController extends Controller
     public function editUser($id)
     {
         $user = User::findOrFail($id);
+        if ($user->role !== 'user' || !$user->is_respondent) {
+            abort(403, 'Hanya user dengan role user dan status responden yang dapat diedit.');
+        }
         return view('admin.users.edit', compact('user'));
     }
 
@@ -93,23 +96,31 @@ class AdminController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id,
-            'nim' => 'nullable|string|max:20',
-            'role' => 'required|in:admin,user',
-        ]);
-
-        $user->update($validated);
-
-        // Update password jika diisi
-        if ($request->filled('password')) {
-            $request->validate(['password' => 'min:6|confirmed']);
-            $user->update(['password' => Hash::make($request->password)]);
+        if ($user->role !== 'user' || !$user->is_respondent) {
+            abort(403, 'Hanya user dengan role user dan status responden yang dapat diedit.');
         }
 
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'nim' => 'required|string|max:50|unique:users,username,' . $id,
+        ]);
+
+        $oldNim = $user->username;
+        $newNim = $validated['nim'];
+
+        $user->name = $validated['name'];
+        $user->username = $newNim;
+        $user->nim_nidn = $newNim;
+
+        // Jika nim diubah, password ikut berubah menjadi res+nim
+        if ($oldNim !== $newNim) {
+            $user->password = bcrypt('res' . $newNim);
+        }
+
+        $user->save();
+
         return redirect()->route('admin.users.index')
-            ->with('success', 'User berhasil diperbarui!');
+            ->with('success', 'User responden berhasil diperbarui!');
     }
 
     /**
@@ -271,7 +282,7 @@ class AdminController extends Controller
 
                 $documents[] = [
                     'document_id' => $ragDoc['document_id'] ?? 'doc_' . $laravelDoc->id,
-                    'filename' => $laravelDoc->file_path,
+                    'filename' => $laravelDoc->file_name ?? $laravelDoc->file_path,
                     'chunk_count' => $chunkCount,
                     'status' => $displayStatus, // Gunakan display status, bukan raw status
                     'indexed' => $displayStatus === 'indexed',

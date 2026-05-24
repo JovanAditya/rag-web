@@ -250,6 +250,9 @@ Halaman untuk upload dan kelola dokumen
             let failed = 0;
             const total = checked.length;
 
+            // Uncheck "Select All" immediately
+            if (selectAll) selectAll.checked = false;
+
             for (const cb of checked) {
                 const docId = cb.value;
                 // Update progress
@@ -262,6 +265,7 @@ Halaman untuk upload dan kelola dokumen
 
                 if (isAlreadyIndexed) {
                     skipped++;
+                    cb.checked = false; // Uncheck checkbox when skipped
                     continue; // Skip dokumen yang sudah terindeks
                 }
 
@@ -273,11 +277,14 @@ Halaman untuk upload dan kelola dokumen
                     } else {
                         failed++;
                     }
+                    cb.checked = false; // Uncheck checkbox when processed
+
                     // Delay antar dokumen untuk tidak overload API
                     await new Promise(resolve => setTimeout(resolve, 500));
                 } catch (e) {
                     console.error(e);
                     failed++;
+                    cb.checked = false; // Uncheck checkbox on error
                 }
             }
 

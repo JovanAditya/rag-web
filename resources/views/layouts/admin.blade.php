@@ -314,6 +314,23 @@ Berisi sidebar, header, dan slot untuk konten
             transform: scale(1.05);
         }
 
+        .btn-edit {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-edit:hover {
+            transform: scale(1.05);
+        }
+
         .btn-download {
             background: linear-gradient(135deg, #10b981, #059669);
             color: #fff;

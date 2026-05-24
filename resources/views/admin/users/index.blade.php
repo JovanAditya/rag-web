@@ -35,14 +35,22 @@ Halaman untuk melihat dan menghapus user
                                 </td>
                                 <td>{{ $user->created_at->format('Y-m-d') }}</td>
                                 <td>
-                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST"
-                                        onsubmit="return confirmDelete(this, 'Hapus user {{ $user->name }}?');" style="margin:0;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-delete">
-                                            <i class="bi bi-trash"></i> Hapus
-                                        </button>
-                                    </form>
+                                    <div class="d-flex gap-2">
+                                        @if($user->role === 'user' && $user->is_respondent)
+                                            <a href="{{ route('admin.users.edit', $user->id) }}" class="btn-edit">
+                                                <i class="bi bi-pencil"></i> Edit
+                                            </a>
+                                        @endif
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST"
+                                            onsubmit="return confirmDelete(this, 'Hapus user {{ $user->name }}?');"
+                                            style="margin:0;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-delete">
+                                                <i class="bi bi-trash"></i> Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
